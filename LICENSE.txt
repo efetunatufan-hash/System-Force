@@ -1,0 +1,25 @@
+TELİF HAKKI VE KULLANIM KOŞULLARI (KAPALI KAYNAK)
+© 2026 SystemForce. Tüm hakları saklıdır.
+
+Ürün Adı    : SystemForce
+Sürüm       : 1.0.0
+Geliştirici : Efe Tuna Tufan
+
+1. Kullanım İzni
+Bu yazılım yalnızca resmi dağıtım kanalından (GitHub Releases)
+sunulan ikili paket (.exe / .zip) üzerinden kişisel ve
+bilgilendirme amaçlı kullanım içindir. Kaynak koduna erişim
+veya sahiplik hakkı tanımaz.
+
+2. Yasaklar
+Yazılı izin olmadan:
+- Kopyalanamaz, yeniden dağıtılamaz veya ayna sitelere yüklenemez.
+- Değiştirilemez, yama/çeviri yapılamaz.
+- Ücretli satılamaz, kiralanamaz veya reklamlı/zararlı paketlere
+  gömülemez.
+- Tersine mühendislik (decompile) veya telif kaldırma yapılamaz.
+
+3. Sorumluluk Reddi
+Yazılım "olduğu gibi" sunulur. Sürücü, DISM, SFC ve disk
+işlemlerinden doğabilecek veri kaybı veya sistem hasarlarından
+geliştirici sorumlu değildir.
