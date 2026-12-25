@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Build sha256.json from GitHub Releases
         env:
@@ -31,18 +33,31 @@ jobs:
               "User-Agent": "sf-sha-bot"
           }
 
-          req = urllib.request.Request(f"https://api.github.com/repos/{repo}/releases?per_page=50", headers=headers)
-          releases = json.loads(urllib.request.urlopen(req).read().decode("utf-8"))
+          manifest_path = pathlib.Path("sha256.json")
+          prev = {"files": {}, "archived": []}
+          if manifest_path.exists():
+              try:
+                  loaded = json.loads(manifest_path.read_text(encoding="utf-8"))
+                  if isinstance(loaded, dict):
+                      prev["files"] = loaded.get("files") if isinstance(loaded.get("files"), dict) else {}
+                      prev["archived"] = loaded.get("archived") if isinstance(loaded.get("archived"), list) else []
+              except Exception:
+                  pass
 
-          work = pathlib.Path("_sha_tmp")
-          work.mkdir(exist_ok=True)
+          req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases?per_page=50",
+              headers=headers
+          )
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              releases = json.loads(resp.read().decode("utf-8"))
 
           files = {}
-          latest_tag = "v1.0.0"
-          if releases:
-              latest_tag = releases[0].get("tag_name") or latest_tag
+          current_hashes = set()
+          latest_tag = releases[0].get("tag_name") if releases else "v1.0.0"
 
           for rel in releases:
+              if rel.get("draft"):
+                  continue
               tag = rel.get("tag_name") or "unknown"
               for asset in rel.get("assets", []):
                   name = asset.get("name")
@@ -52,11 +67,10 @@ jobs:
                   if not name.lower().endswith((".zip", ".exe", ".dmg", ".pkg")):
                       continue
 
-                  out_file = work / name
-                  dl_req = urllib.request.Request(url, headers={"User-Agent": "sf-sha-bot"})
-                  with urllib.request.urlopen(dl_req) as resp:
-                      data = resp.read()
-                  out_file.write_bytes(data)
+                  dl_headers = {"User-Agent": "sf-sha-bot", "Accept": "application/octet-stream"}
+                  dl_req = urllib.request.Request(url, headers=dl_headers)
+                  with urllib.request.urlopen(dl_req, timeout=120) as dl_resp:
+                      data = dl_resp.read()
 
                   digest = hashlib.sha256(data).hexdigest().upper()
                   files[name] = {
@@ -64,12 +78,32 @@ jobs:
                       "tag": tag,
                       "url": url
                   }
+                  current_hashes.add(digest.lower())
+
+          archived_map = {}
+          for item in prev["archived"]:
+              if isinstance(item, dict) and item.get("sha256"):
+                  h = str(item["sha256"]).lower()
+                  if h not in current_hashes:
+                      archived_map[h] = item
+
+          for old_name, old_info in prev["files"].items():
+              if isinstance(old_info, dict) and old_info.get("sha256"):
+                  h = str(old_info["sha256"]).lower()
+                  if h not in current_hashes and h not in archived_map:
+                      archived_map[h] = {
+                          "fileName": old_name,
+                          "product": old_name,
+                          "version": old_info.get("tag") or "archive",
+                          "sha256": str(old_info["sha256"]).upper()
+                      }
 
           manifest = {
-              "version": latest_tag,
-              "files": files
+              "version": latest_tag or "v1.0.0",
+              "files": files,
+              "archived": list(archived_map.values())
           }
-          pathlib.Path("sha256.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           PY
 
       - name: Commit manifest
@@ -77,4 +111,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add sha256.json
-          git diff --staged --quiet || (git commit -m "chore: update sha256.json from releases" && git push)
+          if git diff --staged --quiet; then
+            echo "No changes to sha256.json"
+            exit 0
+          fi
+          git commit -m "chore: update sha256.json from releases"
+          git pull --rebase origin main
+          git push
