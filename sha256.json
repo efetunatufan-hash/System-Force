@@ -1,0 +1,21 @@
+{
+  "version": "v1.0.0-mac",
+  "files": {
+    "SystemForce-v1.0.0-mac-osx-arm64.zip": {
+      "sha256": "5DC2ABF666B54FB54FBAFEC42C240E68C276C08A087078DC1D32BDFF07F5AFFF",
+      "tag": "v1.0.0-mac",
+      "url": "https://github.com/efetunatufan-hash/System-Force/releases/download/v1.0.0-mac/SystemForce-v1.0.0-mac-osx-arm64.zip"
+    },
+    "SystemForce-v1.0.0-mac-osx-x64.zip": {
+      "sha256": "2190BC268E56820F2DEEFCA27F97965C82DEEC431B9550DCB90A134D49E8D7BC",
+      "tag": "v1.0.0-mac",
+      "url": "https://github.com/efetunatufan-hash/System-Force/releases/download/v1.0.0-mac/SystemForce-v1.0.0-mac-osx-x64.zip"
+    },
+    "SystemForce_v1.0.0_win-x64.zip": {
+      "sha256": "635E4B5F79518504E726BFD7E80F82D453C3F1484FEDBC9EE221F15A9DA4B494",
+      "tag": "v1.0.0",
+      "url": "https://github.com/efetunatufan-hash/System-Force/releases/download/v1.0.0/SystemForce_v1.0.0_win-x64.zip"
+    }
+  },
+  "archived": []
+}
